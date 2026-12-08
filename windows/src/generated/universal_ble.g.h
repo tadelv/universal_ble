@@ -618,7 +618,8 @@ class UniversalScanFilter {
   explicit UniversalScanFilter(
     const ::flutter::EncodableList& with_services,
     const ::flutter::EncodableList& with_name_prefix,
-    const ::flutter::EncodableList& with_manufacturer_data);
+    const ::flutter::EncodableList& with_manufacturer_data,
+    const ::flutter::EncodableList& with_device_ids);
 
   const ::flutter::EncodableList& with_services() const;
   void set_with_services(const ::flutter::EncodableList& value_arg);
@@ -628,6 +629,9 @@ class UniversalScanFilter {
 
   const ::flutter::EncodableList& with_manufacturer_data() const;
   void set_with_manufacturer_data(const ::flutter::EncodableList& value_arg);
+
+  const ::flutter::EncodableList& with_device_ids() const;
+  void set_with_device_ids(const ::flutter::EncodableList& value_arg);
 
   bool operator==(const UniversalScanFilter& other) const;
   bool operator!=(const UniversalScanFilter& other) const;
@@ -645,6 +649,7 @@ class UniversalScanFilter {
   ::flutter::EncodableList with_services_;
   ::flutter::EncodableList with_name_prefix_;
   ::flutter::EncodableList with_manufacturer_data_;
+  ::flutter::EncodableList with_device_ids_;
 };
 
 

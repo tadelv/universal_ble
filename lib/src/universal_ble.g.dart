@@ -695,6 +695,7 @@ class UniversalScanFilter {
     required this.withServices,
     required this.withNamePrefix,
     required this.withManufacturerData,
+    required this.withDeviceIds,
   });
 
   List<String> withServices;
@@ -703,8 +704,15 @@ class UniversalScanFilter {
 
   List<ManufacturerDataFilter> withManufacturerData;
 
+  List<String> withDeviceIds;
+
   List<Object?> _toList() {
-    return <Object?>[withServices, withNamePrefix, withManufacturerData];
+    return <Object?>[
+      withServices,
+      withNamePrefix,
+      withManufacturerData,
+      withDeviceIds,
+    ];
   }
 
   Object encode() {
@@ -718,6 +726,7 @@ class UniversalScanFilter {
       withNamePrefix: (result[1]! as List<Object?>).cast<String>(),
       withManufacturerData: (result[2]! as List<Object?>)
           .cast<ManufacturerDataFilter>(),
+      withDeviceIds: (result[3]! as List<Object?>).cast<String>(),
     );
   }
 
@@ -732,7 +741,8 @@ class UniversalScanFilter {
     }
     return _deepEquals(withServices, other.withServices) &&
         _deepEquals(withNamePrefix, other.withNamePrefix) &&
-        _deepEquals(withManufacturerData, other.withManufacturerData);
+        _deepEquals(withManufacturerData, other.withManufacturerData) &&
+        _deepEquals(withDeviceIds, other.withDeviceIds);
   }
 
   @override

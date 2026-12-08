@@ -1,9 +1,11 @@
 package com.navideck.universal_ble
 
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.le.ScanFilter
 import android.os.ParcelUuid
 import android.util.Log
+import java.util.Locale
 import java.util.UUID
 import kotlin.experimental.and
 
@@ -18,17 +20,20 @@ class UniversalBleFilterUtil {
         name: String?,
         manufacturerDataList: List<UniversalManufacturerData>,
         serviceUuids: Array<UUID>,
+        deviceId: String,
     ): Boolean {
         val filter = scanFilter ?: return true
 
         val hasNamePrefixFilter = filter.withNamePrefix.isNotEmpty()
         val hasServiceFilter = filter.withServices.isNotEmpty()
         val hasManufacturerDataFilter = filter.withManufacturerData.isNotEmpty()
+        val hasDeviceIdFilter = filter.withDeviceIds.isNotEmpty()
 
         // If there is no filter at all, then allow device
         if (!hasNamePrefixFilter &&
             !hasServiceFilter &&
-            !hasManufacturerDataFilter
+            !hasManufacturerDataFilter &&
+            !hasDeviceIdFilter
         ) {
             return true
         }
@@ -39,7 +44,10 @@ class UniversalBleFilterUtil {
                 hasManufacturerDataFilter && isManufacturerDataMatchingFilters(
             filter,
             manufacturerDataList
-        )
+        ) ||
+                hasDeviceIdFilter && filter.withDeviceIds.any {
+            it.equals(deviceId, ignoreCase = true)
+        }
     }
 
     private fun isNameMatchingFilters(scanFilter: UniversalScanFilter, name: String?): Boolean {
@@ -125,6 +133,18 @@ fun UniversalScanFilter.toScanFilters(serviceUuids: List<UUID>): List<ScanFilter
                 e.toString()
             )
         }
+    }
+
+    // Add DeviceAddress Filter
+    for (deviceId in this.withDeviceIds) {
+        val address = deviceId.uppercase(Locale.ROOT)
+        if (!BluetoothAdapter.checkBluetoothAddress(address)) {
+            throw createFlutterError(
+                UniversalBleErrorCode.ILLEGAL_ARGUMENT,
+                "Invalid device address: $deviceId"
+            )
+        }
+        scanFilters.add(ScanFilter.Builder().setDeviceAddress(address).build())
     }
 
     // Add ManufacturerData Filter
