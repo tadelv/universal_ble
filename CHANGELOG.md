@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Add `ScanFilter.withDeviceIds`: an OS-level device-address scan filter on Android, a plugin-side filter on Linux, and `notSupported` on Apple, Windows and Web.
 * Android: bound explicit disconnect completion with an exact-GATT fallback, preserving GATT ownership and cache when close fails.
 * Android: reject a STATE_CONNECTED callback whose GATT status is not success instead of publishing a connection.
 * Android: prevent delayed disconnect notifications from a closed GATT from affecting a replacement connection to the same device.

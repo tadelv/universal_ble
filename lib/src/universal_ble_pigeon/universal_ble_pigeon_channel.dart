@@ -47,6 +47,13 @@ class UniversalBlePigeonChannel extends UniversalBlePlatform
     ScanFilter? scanFilter,
     PlatformConfig? platformConfig,
   }) async {
+    if ((scanFilter?.withDeviceIds.isNotEmpty ?? false) &&
+        defaultTargetPlatform != TargetPlatform.android) {
+      throw UniversalBleException(
+        code: UniversalBleErrorCode.notSupported,
+        message: 'withDeviceIds is only supported on Android and Linux',
+      );
+    }
     await _ensureInitialized(platformConfig);
     _bleFilter.scanFilter = scanFilter;
     await _executeWithErrorHandling(
@@ -328,6 +335,7 @@ extension _ScanFilterExtension on ScanFilter? {
       withServices: this?.withServices.toValidUUIDList() ?? [],
       withNamePrefix: this?.withNamePrefix ?? [],
       withManufacturerData: this?.withManufacturerData ?? [],
+      withDeviceIds: this?.withDeviceIds ?? [],
     );
   }
 }

@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:universal_ble/universal_ble.dart';
 
 // A default Filter on dart side
-// Used on Linux only
+// Used on Linux, and for exclusion filters on the pigeon platforms
 class UniversalBleFilterUtil {
   ScanFilter? scanFilter;
 
@@ -49,11 +49,13 @@ class UniversalBleFilterUtil {
     final hasNamePrefixFilter = filter.withNamePrefix.isNotEmpty;
     final hasServiceFilter = filter.withServices.isNotEmpty;
     final hasManufacturerDataFilter = filter.withManufacturerData.isNotEmpty;
+    final hasDeviceIdFilter = filter.withDeviceIds.isNotEmpty;
 
     // If there is no filter at all, then allow device
     if (!hasNamePrefixFilter &&
         !hasServiceFilter &&
-        !hasManufacturerDataFilter) {
+        !hasManufacturerDataFilter &&
+        !hasDeviceIdFilter) {
       return true;
     }
 
@@ -61,7 +63,13 @@ class UniversalBleFilterUtil {
     return (hasNamePrefixFilter && nameMatches(filter, device)) ||
         (hasServiceFilter && servicesMatch(filter, device)) ||
         (hasManufacturerDataFilter &&
-            manufacturerDataMatches(filter.withManufacturerData, device));
+            manufacturerDataMatches(filter.withManufacturerData, device)) ||
+        (hasDeviceIdFilter && deviceIdMatches(filter, device));
+  }
+
+  bool deviceIdMatches(ScanFilter scanFilter, BleDevice device) {
+    final deviceId = device.deviceId.toLowerCase();
+    return scanFilter.withDeviceIds.any((id) => id.toLowerCase() == deviceId);
   }
 
   bool nameMatches(ScanFilter scanFilter, BleDevice device) {

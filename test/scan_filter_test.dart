@@ -292,4 +292,40 @@ void main() {
       );
     });
   });
+
+  group("Device id filter", () {
+    final scale = BleDevice(deviceId: 'AA:BB:CC:DD:EE:01', name: 'PEARL');
+
+    test('matches the listed ids regardless of case', () {
+      final scanFilter = ScanFilter(withDeviceIds: ['aa:bb:cc:dd:ee:01']);
+      expect(universalBleFilter.deviceIdMatches(scanFilter, scale), isTrue);
+      expect(universalBleFilter.deviceIdMatches(scanFilter, device1), isFalse);
+    });
+
+    test('alone, it rejects every other device', () {
+      universalBleFilter.scanFilter =
+          ScanFilter(withDeviceIds: ['AA:BB:CC:DD:EE:01']);
+      expect(universalBleFilter.shouldAcceptDevice(scale), isTrue);
+      expect(universalBleFilter.shouldAcceptDevice(device1), isFalse);
+      expect(universalBleFilter.shouldAcceptDevice(device2), isFalse);
+    });
+
+    test('is ORed with the other conditions', () {
+      universalBleFilter.scanFilter = ScanFilter(
+        withDeviceIds: ['AA:BB:CC:DD:EE:01'],
+        withNamePrefix: ['1'],
+      );
+      expect(universalBleFilter.shouldAcceptDevice(scale), isTrue);
+      expect(universalBleFilter.shouldAcceptDevice(device1), isTrue);
+      expect(universalBleFilter.shouldAcceptDevice(device2), isFalse);
+    });
+
+    test('exclusion filters still apply to a listed id', () {
+      universalBleFilter.scanFilter = ScanFilter(
+        withDeviceIds: ['AA:BB:CC:DD:EE:01'],
+        exclusionFilters: [ExclusionFilter(namePrefix: 'PEARL')],
+      );
+      expect(universalBleFilter.shouldAcceptDevice(scale), isFalse);
+    });
+  });
 }
