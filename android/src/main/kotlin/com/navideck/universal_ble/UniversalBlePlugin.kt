@@ -1632,7 +1632,8 @@ class UniversalBlePlugin : UniversalBlePlatformChannel, BluetoothGattCallback(),
             if (!universalBleFilterUtil.filterDevice(
                     name,
                     manufacturerDataList,
-                    serviceUuids
+                    serviceUuids,
+                    result.device.address
                 )
             ) return
 

@@ -90,6 +90,12 @@ class UniversalBleWeb extends UniversalBlePlatform {
     ScanFilter? scanFilter,
     PlatformConfig? platformConfig,
   }) async {
+    if (scanFilter?.withDeviceIds.isNotEmpty ?? false) {
+      throw UniversalBleException(
+        code: UniversalBleErrorCode.notSupported,
+        message: 'withDeviceIds is not supported on Web',
+      );
+    }
     try {
       _isScanning = true;
       FlutterWebBluetooth.instance.isAvailable;

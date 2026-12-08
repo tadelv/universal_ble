@@ -173,7 +173,7 @@ You still need to explicitly [connect](#connecting) to them before being able to
 
 #### Scan Filter
 
-You can optionally set a filter when scanning. A filter can have multiple conditions (services, manufacturerData, namePrefix) and all conditions are in `OR` relation, returning results that match any of the given conditions.
+You can optionally set a filter when scanning. A filter can have multiple conditions (services, manufacturerData, namePrefix, deviceIds) and all conditions are in `OR` relation, returning results that match any of the given conditions.
 
 ##### With Services
 
@@ -205,6 +205,16 @@ Use the `withNamePrefix` parameter to filter devices by names (case sensitive). 
 
 ```dart
 List<String> withNamePrefix;
+```
+
+##### With deviceIds
+
+Use the `withDeviceIds` parameter to scan for devices you already know, for example a device saved in a previous session. The scan results will only include devices whose `deviceId` is in the list, compared case-insensitively.
+
+On Android each id must be a Bluetooth address (`AA:BB:CC:DD:EE:FF`) and is applied as an OS-level scan filter, so the scan stays filtered while the app is in the background. An invalid address fails `startScan` with `illegalArgument`. Combining it with `withNamePrefix` moves the whole scan to the plugin's own filter, which Android treats as unfiltered. Linux applies it in the plugin. Apple, Windows and Web throw `notSupported` when the list is not empty.
+
+```dart
+List<String> withDeviceIds;
 ```
 
 ##### Exclusion Filter

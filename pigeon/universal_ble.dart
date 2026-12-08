@@ -221,11 +221,13 @@ class UniversalScanFilter {
   final List<String> withServices;
   final List<String> withNamePrefix;
   final List<ManufacturerDataFilter> withManufacturerData;
+  final List<String> withDeviceIds;
 
   UniversalScanFilter(
     this.withServices,
     this.withNamePrefix,
     this.withManufacturerData,
+    this.withDeviceIds,
   );
 }
 

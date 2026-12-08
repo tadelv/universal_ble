@@ -960,10 +960,12 @@ size_t PigeonInternalDeepHash(const UniversalScanConfig& v) {
 UniversalScanFilter::UniversalScanFilter(
   const EncodableList& with_services,
   const EncodableList& with_name_prefix,
-  const EncodableList& with_manufacturer_data)
+  const EncodableList& with_manufacturer_data,
+  const EncodableList& with_device_ids)
  : with_services_(with_services),
     with_name_prefix_(with_name_prefix),
-    with_manufacturer_data_(with_manufacturer_data) {}
+    with_manufacturer_data_(with_manufacturer_data),
+    with_device_ids_(with_device_ids) {}
 
 const EncodableList& UniversalScanFilter::with_services() const {
   return with_services_;
@@ -992,12 +994,22 @@ void UniversalScanFilter::set_with_manufacturer_data(const EncodableList& value_
 }
 
 
+const EncodableList& UniversalScanFilter::with_device_ids() const {
+  return with_device_ids_;
+}
+
+void UniversalScanFilter::set_with_device_ids(const EncodableList& value_arg) {
+  with_device_ids_ = value_arg;
+}
+
+
 EncodableList UniversalScanFilter::ToEncodableList() const {
   EncodableList list;
-  list.reserve(3);
+  list.reserve(4);
   list.push_back(EncodableValue(with_services_));
   list.push_back(EncodableValue(with_name_prefix_));
   list.push_back(EncodableValue(with_manufacturer_data_));
+  list.push_back(EncodableValue(with_device_ids_));
   return list;
 }
 
@@ -1005,12 +1017,13 @@ UniversalScanFilter UniversalScanFilter::FromEncodableList(const EncodableList& 
   UniversalScanFilter decoded(
     std::get<EncodableList>(list[0]),
     std::get<EncodableList>(list[1]),
-    std::get<EncodableList>(list[2]));
+    std::get<EncodableList>(list[2]),
+    std::get<EncodableList>(list[3]));
   return decoded;
 }
 
 bool UniversalScanFilter::operator==(const UniversalScanFilter& other) const {
-  return PigeonInternalDeepEquals(with_services_, other.with_services_) && PigeonInternalDeepEquals(with_name_prefix_, other.with_name_prefix_) && PigeonInternalDeepEquals(with_manufacturer_data_, other.with_manufacturer_data_);
+  return PigeonInternalDeepEquals(with_services_, other.with_services_) && PigeonInternalDeepEquals(with_name_prefix_, other.with_name_prefix_) && PigeonInternalDeepEquals(with_manufacturer_data_, other.with_manufacturer_data_) && PigeonInternalDeepEquals(with_device_ids_, other.with_device_ids_);
 }
 
 bool UniversalScanFilter::operator!=(const UniversalScanFilter& other) const {
@@ -1022,6 +1035,7 @@ size_t UniversalScanFilter::Hash() const {
   result = result * 31 + PigeonInternalDeepHash(with_services_);
   result = result * 31 + PigeonInternalDeepHash(with_name_prefix_);
   result = result * 31 + PigeonInternalDeepHash(with_manufacturer_data_);
+  result = result * 31 + PigeonInternalDeepHash(with_device_ids_);
   return result;
 }
 

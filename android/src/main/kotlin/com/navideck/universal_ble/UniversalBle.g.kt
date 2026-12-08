@@ -850,7 +850,8 @@ data class UniversalScanConfig (
 data class UniversalScanFilter (
   val withServices: List<String>,
   val withNamePrefix: List<String>,
-  val withManufacturerData: List<ManufacturerDataFilter>
+  val withManufacturerData: List<ManufacturerDataFilter>,
+  val withDeviceIds: List<String>
 )
  {
   companion object {
@@ -858,7 +859,8 @@ data class UniversalScanFilter (
       val withServices = pigeonVar_list[0] as List<String>
       val withNamePrefix = pigeonVar_list[1] as List<String>
       val withManufacturerData = pigeonVar_list[2] as List<ManufacturerDataFilter>
-      return UniversalScanFilter(withServices, withNamePrefix, withManufacturerData)
+      val withDeviceIds = pigeonVar_list[3] as List<String>
+      return UniversalScanFilter(withServices, withNamePrefix, withManufacturerData, withDeviceIds)
     }
   }
   fun toList(): List<Any?> {
@@ -866,6 +868,7 @@ data class UniversalScanFilter (
       withServices,
       withNamePrefix,
       withManufacturerData,
+      withDeviceIds,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -876,7 +879,7 @@ data class UniversalScanFilter (
       return true
     }
     val other = other as UniversalScanFilter
-    return UniversalBlePigeonUtils.deepEquals(this.withServices, other.withServices) && UniversalBlePigeonUtils.deepEquals(this.withNamePrefix, other.withNamePrefix) && UniversalBlePigeonUtils.deepEquals(this.withManufacturerData, other.withManufacturerData)
+    return UniversalBlePigeonUtils.deepEquals(this.withServices, other.withServices) && UniversalBlePigeonUtils.deepEquals(this.withNamePrefix, other.withNamePrefix) && UniversalBlePigeonUtils.deepEquals(this.withManufacturerData, other.withManufacturerData) && UniversalBlePigeonUtils.deepEquals(this.withDeviceIds, other.withDeviceIds)
   }
 
   override fun hashCode(): Int {
@@ -884,6 +887,7 @@ data class UniversalScanFilter (
     result = 31 * result + UniversalBlePigeonUtils.deepHash(this.withServices)
     result = 31 * result + UniversalBlePigeonUtils.deepHash(this.withNamePrefix)
     result = 31 * result + UniversalBlePigeonUtils.deepHash(this.withManufacturerData)
+    result = 31 * result + UniversalBlePigeonUtils.deepHash(this.withDeviceIds)
     return result
   }
 }
