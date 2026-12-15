@@ -58,7 +58,7 @@ internal class DeviceAddressScanFilterTest {
         }
 
         assertEquals(UniversalBleErrorCode.ILLEGAL_ARGUMENT.raw.toString(), error.code)
-        assertEquals(1, builders)
+        assertEquals(0, builders)
     }
 
     @Test

@@ -8,6 +8,7 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.le.BluetoothLeScanner
 import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanSettings
 import android.content.Context
 import android.os.Build
@@ -28,6 +29,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anyList
+import org.mockito.ArgumentMatchers.anyString
 import org.mockito.ArgumentMatchers.eq
 import org.mockito.ArgumentMatchers.isNull
 import org.mockito.Mockito.doAnswer
@@ -43,6 +45,8 @@ import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.Mockito.`when`
 
 internal class UniversalBlePluginTest {
+    private val bluetoothAddress = Regex("^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
+
     @Test
     fun missingScannerFailsStartScan() {
         val plugin = scanPlugin(null)
@@ -86,6 +90,74 @@ internal class UniversalBlePluginTest {
         assertEquals(UniversalBleErrorCode.SCAN_FAILED.raw.toString(), error.code)
         assertEquals(ScanCallback.SCAN_FAILED_INTERNAL_ERROR.toString(), error.details)
     }
+
+    @Test
+    fun invalidDeviceIdRejectsStartScanWithoutScanning() {
+        assertInvalidDeviceIdRejected(namePrefix = emptyList())
+    }
+
+    @Test
+    fun invalidDeviceIdWithNamePrefixRejectsStartScanWithoutScanning() {
+        assertInvalidDeviceIdRejected(namePrefix = listOf("PEARL"))
+    }
+
+    @Test
+    fun validDeviceIdStartsAnUpperCaseOsFilteredScan() {
+        val scanner = mock(BluetoothLeScanner::class.java)
+        val plugin = scanPlugin(scanner)
+
+        val builders = scanEnvironment {
+            mockConstruction(ScanFilter.Builder::class.java) { builder, _ ->
+                `when`(builder.setDeviceAddress(anyString())).thenReturn(builder)
+                `when`(builder.build()).thenReturn(mock(ScanFilter::class.java))
+            }.use { builders ->
+                plugin.startScan(deviceIdFilter(listOf("aa:bb:cc:dd:ee:01")), null)
+                builders.constructed().toList()
+            }
+        }
+
+        assertEquals(1, builders.size)
+        verify(builders[0]).setDeviceAddress("AA:BB:CC:DD:EE:01")
+        verify(scanner).startScan(
+            anyList(),
+            any(ScanSettings::class.java),
+            any(ScanCallback::class.java),
+        )
+    }
+
+    private fun assertInvalidDeviceIdRejected(namePrefix: List<String>) {
+        val scanner = mock(BluetoothLeScanner::class.java)
+        val plugin = scanPlugin(scanner)
+        val filter = deviceIdFilter(listOf("AA:BB:CC:DD:EE:01", "not-an-address"), namePrefix)
+
+        val error = scanEnvironment {
+            assertFailsWith<FlutterError> { plugin.startScan(filter, null) }
+        }
+
+        assertEquals(UniversalBleErrorCode.ILLEGAL_ARGUMENT.raw.toString(), error.code)
+        verify(scanner, never()).startScan(
+            anyList(),
+            any(ScanSettings::class.java),
+            any(ScanCallback::class.java),
+        )
+    }
+
+    private fun deviceIdFilter(deviceIds: List<String>, namePrefix: List<String> = emptyList()) =
+        UniversalScanFilter(emptyList(), namePrefix, emptyList(), deviceIds)
+
+    private fun <T> scanEnvironment(body: () -> T): T =
+        mockStatic(SystemClock::class.java).use { clock ->
+            clock.`when`<Long> { SystemClock.elapsedRealtime() }.thenReturn(1_000L)
+            mockStatic(Log::class.java).use {
+                mockStatic(BluetoothAdapter::class.java).use { adapter ->
+                    adapter.`when`<Boolean> { BluetoothAdapter.checkBluetoothAddress(anyString()) }
+                        .thenAnswer { bluetoothAddress.matches(it.getArgument<String>(0)) }
+                    mockConstruction(ScanSettings.Builder::class.java) { builder, _ ->
+                        `when`(builder.build()).thenReturn(mock(ScanSettings::class.java))
+                    }.use { body() }
+                }
+            }
+        }
 
     @Test
     fun connectedCallbackCancelsPendingReconnect() {
