@@ -199,6 +199,7 @@ class UniversalBlePlugin : UniversalBlePlatformChannel, BluetoothGattCallback(),
             UniversalBleErrorCode.BLUETOOTH_NOT_ENABLED,
             "Bluetooth not enabled"
         )
+        filter?.validatedDeviceAddresses()
 
         val builder = ScanSettings.Builder()
         val legacy = config?.android?.legacy

@@ -112,6 +112,18 @@ fun UniversalScanFilter.usesCustomFilters(): Boolean {
     return withNamePrefix.isNotEmpty()
 }
 
+fun UniversalScanFilter.validatedDeviceAddresses(): List<String> =
+    withDeviceIds.map { deviceId ->
+        val address = deviceId.uppercase(Locale.ROOT)
+        if (!BluetoothAdapter.checkBluetoothAddress(address)) {
+            throw createFlutterError(
+                UniversalBleErrorCode.ILLEGAL_ARGUMENT,
+                "Invalid device address: $deviceId"
+            )
+        }
+        address
+    }
+
 // Convert UniversalScanFilter to ScanFilter
 fun UniversalScanFilter.toScanFilters(serviceUuids: List<UUID>): List<ScanFilter> {
     val scanFilters: ArrayList<ScanFilter> = arrayListOf()
@@ -136,14 +148,7 @@ fun UniversalScanFilter.toScanFilters(serviceUuids: List<UUID>): List<ScanFilter
     }
 
     // Add DeviceAddress Filter
-    for (deviceId in this.withDeviceIds) {
-        val address = deviceId.uppercase(Locale.ROOT)
-        if (!BluetoothAdapter.checkBluetoothAddress(address)) {
-            throw createFlutterError(
-                UniversalBleErrorCode.ILLEGAL_ARGUMENT,
-                "Invalid device address: $deviceId"
-            )
-        }
+    for (address in validatedDeviceAddresses()) {
         scanFilters.add(ScanFilter.Builder().setDeviceAddress(address).build())
     }
 
