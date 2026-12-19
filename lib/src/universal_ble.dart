@@ -443,6 +443,20 @@ class UniversalBle {
 
   /// Write a characteristic value.
   /// To write a characteristic value without response, set [withoutResponse] to `true`.
+  ///
+  /// [beforeDispatch], when provided, is a synchronous guard invoked once at
+  /// dispatch, immediately before the platform write. On an idle queue or with
+  /// [QueueType.none] that is during this call; a queued write invokes it only
+  /// when its turn arrives, never at enqueue. It applies to writes with and
+  /// without response, every queue type and custom [queueId] queues. Commands
+  /// cleared, superseded or rejected before execution never invoke it.
+  ///
+  /// Pass a synchronous function only, not an `async` function (a returned
+  /// future is not awaited). A synchronous throw surfaces to this write's
+  /// caller with the same error, skips the platform write and is not retried;
+  /// the queue stays healthy and later eligible commands proceed. Returning
+  /// normally performs the unchanged platform write. This is not a
+  /// cancellation mechanism after submission, nor a radio delivery guarantee.
   static Future<void> write(
     String deviceId,
     String service,
@@ -452,17 +466,23 @@ class UniversalBle {
     Duration? timeout,
     String? queueId,
     String? coalesceKey,
+    void Function()? beforeDispatch,
   }) async {
     await _bleCommandQueue.queueCommand(
-      () => _platform.writeValue(
-        deviceId,
-        BleUuidParser.string(service),
-        BleUuidParser.string(characteristic),
-        value,
-        withoutResponse
-            ? BleOutputProperty.withoutResponse
-            : BleOutputProperty.withResponse,
-      ),
+      () {
+        final parsedService = BleUuidParser.string(service);
+        final parsedCharacteristic = BleUuidParser.string(characteristic);
+        beforeDispatch?.call();
+        return _platform.writeValue(
+          deviceId,
+          parsedService,
+          parsedCharacteristic,
+          value,
+          withoutResponse
+              ? BleOutputProperty.withoutResponse
+              : BleOutputProperty.withResponse,
+        );
+      },
       timeout: timeout,
       deviceId: deviceId,
       queueId: queueId,

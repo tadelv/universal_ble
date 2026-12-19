@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Add an optional synchronous `beforeDispatch` guard to `UniversalBle.write` (pass a synchronous function, not an async one): it runs once at dispatch, immediately before the platform write, including on idle queues and `QueueType.none`, and never at enqueue or for cleared, superseded or rejected commands. A synchronous throw reaches that write's caller unchanged without a platform call, retry or queue fault. It is not cancellation after submission and not a radio delivery guarantee.
 * Add `ScanFilter.withDeviceIds`: an OS-level device-address scan filter on Android, a plugin-side filter on Linux, and `notSupported` on Apple, Windows and Web.
 * Android: bound explicit disconnect completion with an exact-GATT fallback, preserving GATT ownership and cache when close fails.
 * Android: reject a STATE_CONNECTED callback whose GATT status is not success instead of publishing a connection.
